@@ -1,0 +1,78 @@
+# 🚀 CI/CD Workflow Template for GitHub Pages
+# 
+# To use this workflow:
+# 1. Create directory: .github/workflows/
+# 2. Create file: deploy.yml
+# 3. Copy this content into deploy.yml
+# 4. Commit and push to GitHub
+# 5. Enable GitHub Pages in repository settings
+
+name: 🚀 Build & Deploy
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    name: Build Website
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Validate HTML
+        run: |
+          echo "✓ Validating HTML..."
+          if [ ! -f "index.html" ]; then
+            echo "✗ index.html not found!"
+            exit 1
+          fi
+          echo "✓ HTML file exists"
+
+      - name: Create build artifact
+        run: |
+          mkdir -p build
+          cp index.html build/
+          cp README.md build/ 2>/dev/null || true
+          echo "✓ Build complete"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: website
+          path: build/
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v2
+        with:
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v3
