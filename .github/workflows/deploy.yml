@@ -1,0 +1,93 @@
+name: 🚀 Build & Deploy
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: 📋 Validate HTML
+        run: |
+          echo "✓ Validating index.html..."
+          if [ ! -f "index.html" ]; then
+            echo "✗ index.html not found!"
+            exit 1
+          fi
+          echo "✓ HTML file exists"
+          grep -q "<!DOCTYPE html>" index.html && echo "✓ DOCTYPE present" || exit 1
+          grep -q "<html" index.html && echo "✓ HTML tag present" || exit 1
+          grep -q "<body" index.html && echo "✓ BODY tag present" || exit 1
+          echo "✓ HTML validation passed"
+
+      - name: 📊 File Statistics
+        run: |
+          echo "📁 Project Structure:"
+          ls -lh
+          echo ""
+          echo "📄 File Sizes:"
+          du -h index.html README.md LICENSE 2>/dev/null || true
+
+      - name: 🏗️ Build Artifacts
+        run: |
+          mkdir -p build
+          cp index.html build/
+          cp README.md build/ 2>/dev/null || true
+          cp LICENSE build/ 2>/dev/null || true
+          echo "✓ Build complete"
+
+      - name: 📦 Upload Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: website-build
+          path: build/
+          retention-days: 30
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 🔧 Setup Pages
+        uses: actions/configure-pages@v4
+
+      - name: 📤 Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v2
+        with:
+          path: '.'
+
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v3
+
+      - name: ✅ Deployment Summary
+        run: |
+          echo "✅ Deployment Successful!"
+          echo ""
+          echo "📊 Details:"
+          echo "  Repository: ${{ github.repository }}"
+          echo "  Branch: ${{ github.ref_name }}"
+          echo "  Commit: ${{ github.sha }}"
+          echo "  Author: ${{ github.actor }}"
+          echo ""
+          echo "🌐 Live URL:"
+          echo "  https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
