@@ -123,3 +123,7 @@ Built by the Egytronic team with obsession for craft and cultural understanding.
 ---
 
 **Strategy Before the Pixels** 🇪🇬
+
+---
+
+Built by [Egytronic](https://egytronic.pages.dev/) — Youssef Khamis Ibrahim
