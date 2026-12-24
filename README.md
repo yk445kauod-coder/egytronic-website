@@ -1,5 +1,7 @@
 # Egytronic — Strategy Before the Pixels
 
+<p align="center"><img src="brand/banner.svg" alt="egytronic website - the Egytronic company site" width="100%"></p>
+
 A modern, AI-first company website built with pure HTML, CSS, and JavaScript. No frameworks, no build tools—just elegant code and smooth animations.
 
 ## 🎯 About Egytronic
